@@ -1,0 +1,1805 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>MLSPrac01 · 100-Item Interactive Board Reviewer</title>
+
+  <!-- iOS Web App / Add to Home Screen Meta Tags (PWA-Ready, Zero Fees) -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="MLSPrac01 Quiz" />
+  <meta name="theme-color" content="#0f4c5c" />
+
+  <!-- Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#f0fdfa',
+              100: '#ccfbf1',
+              500: '#14b8a6',
+              600: '#0d9488',
+              700: '#0f766e',
+              800: '#115e59',
+              900: '#0f4c5c',
+            }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-slate-50 text-slate-900 font-sans antialiased min-h-screen flex flex-col selection:bg-brand-100 selection:text-brand-900">
+
+  <!-- Sticky Top App Bar -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-brand-900 text-white flex items-center justify-center font-extrabold text-sm shadow-sm">
+          MLS
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-extrabold text-slate-900 leading-tight tracking-tight">
+            MLSPrac01 <span class="text-brand-600">100-Item Exam</span>
+          </h1>
+          <p class="text-[11px] sm:text-xs text-slate-500 font-medium">
+            Principles of Medical Laboratory Science Practice 1
+          </p>
+        </div>
+      </div>
+
+      <!-- Top Action Controls -->
+      <div class="flex items-center gap-2">
+        <button id="btnToggleNav" type="button"
+          class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition flex items-center gap-1.5 border border-slate-200">
+          <span>Grid</span>
+          <span id="navBadge" class="px-1.5 py-0.5 text-[11px] rounded-md bg-brand-900 text-white font-bold">0/100</span>
+        </button>
+
+        <button id="btnDownloadOffline" type="button" title="Download standalone HTML file to share or keep offline"
+          class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-brand-50 hover:bg-brand-100 text-brand-900 border border-brand-200 transition hidden sm:inline-flex items-center gap-1.5">
+          <svg class="w-4 h-4 text-brand-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3" />
+          </svg>
+          <span>Save Offline File</span>
+        </button>
+
+        <button id="btnReset" type="button"
+          class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition">
+          Reset
+        </button>
+      </div>
+    </div>
+
+    <!-- Progress Bar -->
+    <div class="w-full h-1.5 bg-slate-100">
+      <div id="topProgressBar" class="h-full bg-brand-600 transition-all duration-300" style="width: 0%"></div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-5 space-y-4">
+
+    <!-- Mode, Module Filter & Score Strip -->
+    <section class="bg-white rounded-2xl border border-slate-200 p-3.5 sm:p-4 shadow-sm space-y-3">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
+        <!-- Module Filter -->
+        <div class="md:col-span-6">
+          <label for="moduleFilter" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
+            Topic / Module Filter
+          </label>
+          <select id="moduleFilter"
+            class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-600 focus:border-brand-600">
+            <option value="ALL">All Modules (100 Items Complete)</option>
+            <option value="1">Module 1: History of Medical Technology (Items 1–12)</option>
+            <option value="2">Module 2: Practice &amp; R.A. 5527 (Items 13–24)</option>
+            <option value="3">Module 3: Ethics &amp; Bioethics (Items 25–36)</option>
+            <option value="4">Module 4: Medical Terminologies &amp; Abbrev. (Items 37–48)</option>
+            <option value="5">Module 5: Education &amp; Clinical Labs (Items 49–62)</option>
+            <option value="6">Module 6: Biosafety &amp; Biosecurity (Items 63–76)</option>
+            <option value="7">Module 7: Biorisk Management (Items 77–84)</option>
+            <option value="8">Module 8: Organizations &amp; CPD (Items 85–92)</option>
+            <option value="9">Module 9: Healthcare Waste Management (Items 93–100)</option>
+          </select>
+        </div>
+
+        <!-- Mode Selector -->
+        <div class="md:col-span-6">
+          <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
+            Exam Mode
+          </span>
+          <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1 rounded-xl border border-slate-200">
+            <button id="modeStudy" type="button"
+              class="py-2 px-3 rounded-lg text-xs sm:text-sm font-bold transition bg-white text-brand-900 shadow-sm">
+              Instant Study
+            </button>
+            <button id="modeExam" type="button"
+              class="py-2 px-3 rounded-lg text-xs sm:text-sm font-bold transition text-slate-600 hover:text-slate-900">
+              Mock Board Exam
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Stats Bar -->
+      <div class="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+        <div class="flex flex-wrap items-center gap-3 sm:gap-5">
+          <span class="font-semibold text-slate-600">
+            Answered: <strong id="statAnswered" class="text-slate-900">0</strong> / <span id="statTotal">100</span>
+          </span>
+          <span id="statScoreWrap" class="font-semibold text-slate-600">
+            Score: <strong id="statCorrect" class="text-emerald-600">0</strong>
+            (<span id="statPercent" class="font-bold text-slate-800">0%</span>)
+          </span>
+          <span class="font-semibold text-slate-600">
+            Flagged: <strong id="statFlagged" class="text-amber-600">0</strong>
+          </span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <!-- Timer (Visible in Mock Exam Mode) -->
+          <div id="examTimerWrap" class="hidden items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 font-mono font-bold text-xs">
+            <span>⏱</span>
+            <span id="examTimerDisplay">00:00</span>
+          </div>
+
+          <button id="btnSubmitExam" type="button"
+            class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-brand-900 hover:bg-brand-800 text-white shadow-sm transition">
+            Finish &amp; View Summary
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Collapsible 1-100 Navigator Grid -->
+    <section id="navigatorPanel" class="hidden bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-sm font-extrabold text-slate-800">Question Navigator (Jump to Item)</h2>
+        <div class="flex flex-wrap items-center gap-3 text-[11px] font-semibold text-slate-600">
+          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-slate-100 border border-slate-300 inline-block"></span> Unanswered</span>
+          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-brand-600 inline-block"></span> Selected</span>
+          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500 inline-block"></span> Correct</span>
+          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-rose-500 inline-block"></span> Incorrect</span>
+          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block"></span> Flagged</span>
+        </div>
+      </div>
+      <div id="navigatorGrid" class="grid grid-cols-5 sm:grid-cols-10 gap-1.5 max-h-60 overflow-y-auto pr-1">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- Active Question Card -->
+    <section id="questionCard" class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-7 shadow-sm space-y-5">
+      <!-- Question Header Meta -->
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+        <div class="flex items-center gap-2">
+          <span id="qNumberBadge" class="px-3 py-1 rounded-xl bg-brand-900 text-white text-xs sm:text-sm font-extrabold">
+            Question 1 of 100
+          </span>
+          <span id="qModuleTag" class="px-2.5 py-1 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold">
+            Module 1 · History
+          </span>
+        </div>
+
+        <button id="btnFlagQuestion" type="button"
+          class="px-3 py-1.5 rounded-xl text-xs font-bold border border-slate-200 bg-slate-50 hover:bg-amber-50 text-slate-600 transition flex items-center gap-1.5">
+          <span id="flagIcon">☆</span>
+          <span id="flagText">Flag for Review</span>
+        </button>
+      </div>
+
+      <!-- Question Stem -->
+      <div class="space-y-4">
+        <h2 id="qStem" class="text-base sm:text-lg font-bold text-slate-900 leading-relaxed">
+          Loading question...
+        </h2>
+
+        <!-- Options List -->
+        <div id="optionsContainer" class="space-y-2.5">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- Rationale / Explanation Box -->
+      <div id="rationaleBox" class="hidden rounded-2xl p-4 border text-sm leading-relaxed space-y-1.5">
+        <div class="flex items-center gap-2 font-extrabold" id="rationaleHeader">
+          <!-- Populated by JS -->
+        </div>
+        <p id="rationaleText" class="text-slate-700"></p>
+      </div>
+
+      <!-- Bottom Navigation Buttons -->
+      <div class="pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
+        <button id="btnPrev" type="button"
+          class="px-4 py-3 rounded-xl text-sm font-bold bg-slate-100 hover:bg-slate-200 disabled:opacity-40 disabled:pointer-events-none text-slate-800 transition flex items-center gap-1.5">
+          <span>← Previous</span>
+        </button>
+
+        <span id="swipeHint" class="text-[11px] text-slate-400 font-medium hidden sm:inline">
+          Tip: Use Left/Right arrow keys or tap options
+        </span>
+
+        <button id="btnNext" type="button"
+          class="px-5 py-3 rounded-xl text-sm font-bold bg-brand-900 hover:bg-brand-800 text-white shadow-sm transition flex items-center gap-1.5">
+          <span>Next →</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Results & Score Breakdown Modal/Section -->
+    <section id="resultsSection" class="hidden bg-white rounded-2xl border border-slate-200 p-5 sm:p-7 shadow-sm space-y-6">
+      <div class="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 pb-4">
+        <div>
+          <span class="text-xs font-extrabold uppercase tracking-wider text-brand-600">Performance Report</span>
+          <h2 class="text-2xl font-extrabold text-slate-900 mt-0.5">MLSPrac01 Exam Summary</h2>
+          <p id="resultSubtitle" class="text-sm text-slate-500 mt-1">Breakdown across all 9 course modules</p>
+        </div>
+
+        <div class="flex items-center gap-4 bg-slate-50 px-4 py-3 rounded-2xl border border-slate-200">
+          <div class="text-center">
+            <div id="resScoreFraction" class="text-2xl font-extrabold text-brand-900">0 / 100</div>
+            <div class="text-[11px] font-bold uppercase text-slate-500">Raw Score</div>
+          </div>
+          <div class="h-8 w-px bg-slate-200"></div>
+          <div class="text-center">
+            <div id="resPercentage" class="text-2xl font-extrabold text-emerald-600">0%</div>
+            <div id="resRatingBadge" class="text-[11px] font-bold uppercase text-slate-500">PRC Passing: 75%</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Module Breakdown Bars -->
+      <div class="space-y-3">
+        <h3 class="text-sm font-extrabold text-slate-800 uppercase tracking-wide">Score Breakdown by Module</h3>
+        <div id="moduleBreakdownList" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+        <button id="btnBackToQuestions" type="button"
+          class="px-4 py-2.5 rounded-xl text-sm font-bold bg-brand-900 hover:bg-brand-800 text-white transition">
+          Review All Questions &amp; Rationales
+        </button>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btnFilterMissed" type="button"
+            class="px-4 py-2.5 rounded-xl text-sm font-bold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition">
+            Review Incorrect Items Only
+          </button>
+          <button id="btnResetFromResults" type="button"
+            class="px-4 py-2.5 rounded-xl text-sm font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+            Retake Full Exam
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Custom Confirmation Banner (Replaces alert/confirm) -->
+    <div id="confirmBanner" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+      <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200 space-y-4">
+        <h3 id="confirmTitle" class="text-lg font-extrabold text-slate-900">Confirm Action</h3>
+        <p id="confirmMessage" class="text-sm text-slate-600 leading-relaxed">Are you sure?</p>
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button id="confirmCancel" type="button"
+            class="px-4 py-2 rounded-xl text-sm font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+            Cancel
+          </button>
+          <button id="confirmProceed" type="button"
+            class="px-4 py-2 rounded-xl text-sm font-bold bg-rose-600 hover:bg-rose-700 text-white transition">
+            Confirm
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="max-w-5xl w-full mx-auto px-4 py-4 text-center text-xs text-slate-400">
+    MLSPrac01 Offline-Capable Interactive Reviewer · Tap <strong class="text-slate-600">Share → Add to Home Screen</strong> on iOS Safari for an app-like experience.
+  </footer>
+
+  <script>
+    // =========================================================================
+    // COMPLETE 100-ITEM MLSPRAC01 QUESTION BANK (ALL 9 MODULES)
+    // =========================================================================
+    const MODULES = {
+      1: "Module 1 · History of Medical Technology",
+      2: "Module 2 · Practice & R.A. 5527",
+      3: "Module 3 · Ethics & Bioethics",
+      4: "Module 4 · Medical Terminologies & Abbrev.",
+      5: "Module 5 · Education & Clinical Labs",
+      6: "Module 6 · Biosafety & Biosecurity",
+      7: "Module 7 · Biorisk Management",
+      8: "Module 8 · Organizations & CPD",
+      9: "Module 9 · Healthcare Waste Management"
+    };
+
+    const QUESTIONS = [
+      // --- MODULE 1: HISTORY OF MEDICAL TECHNOLOGY (1-12) ---
+      {
+        id: 1, mod: 1,
+        q: "Who is recognized as the Father of Medicine and formulated the Four Humors theory (blood, phlegm, yellow bile, and black bile)?",
+        opts: ["Claudius Galenus of Pergamum", "Hippocrates", "Aristotle", "Isaac Judaeus"],
+        ans: 1,
+        rat: "Hippocrates (460 B.C.) is the Father of Medicine, author of the Hippocratic Oath, and proponent of the Four Humors theory and early uroscopy."
+      },
+      {
+        id: 2, mod: 1,
+        q: "Which Greek physician described diabetes as 'diarrhea of urine' and introduced the Theory of Opposites to restore humoral balance?",
+        opts: ["Claudius Galenus of Pergamum", "Hippocrates", "Marcello Malpighi", "Rudolf Virchow"],
+        ans: 0,
+        rat: "Galen (Claudius Galenus of Pergamum) described diabetes as 'diarrhea of urine' and established the relationship between fluid intake and urine volume."
+      },
+      {
+        id: 3, mod: 1,
+        q: "The Ebers Papyrus (1550 B.C.), cited by Vivian Herrick, is an ancient Egyptian medical compilation best known in parasitology for describing which intestinal parasites?",
+        opts: ["Plasmodium and Trypanosoma", "Taenia and Ascaris", "Entamoeba and Giardia", "Trichuris and Schistosoma"],
+        ans: 1,
+        rat: "The Ebers Papyrus documented early observations of intestinal helminths including Taenia (tapeworm) and Ascaris (roundworm)."
+      },
+      {
+        id: 4, mod: 1,
+        q: "During medieval uroscopy ('water-casting'), what was the specific name of the transparent glass flask used by physicians to inspect urine?",
+        opts: ["Alembic", "Retort", "Matula", "Crucible"],
+        ans: 2,
+        rat: "Physicians examined urine inside a bladder-shaped clear glass flask called a matula to evaluate color, density, and sediment."
+      },
+      {
+        id: 5, mod: 1,
+        q: "Who is known as the Father of Microbiology for improving the compound microscope and first describing bacteria ('animalcules'), protozoa, and red blood cells?",
+        opts: ["Marcello Malpighi", "Robert Hooke", "Anton van Leeuwenhoek", "Louis Pasteur"],
+        ans: 2,
+        rat: "Anton van Leeuwenhoek crafted high-magnification single-lens microscopes and first observed living bacteria ('animalcules'), protozoa, and RBCs."
+      },
+      {
+        id: 6, mod: 1,
+        q: "Which medical breakthrough is credited to René Laennec in 1816?",
+        opts: ["First practical stethoscope", "First compound microscope", "First electrocardiograph", "First X-ray radiograph"],
+        ans: 0,
+        rat: "René Laennec invented the stethoscope in 1816, revolutionizing physical auscultation of the heart and lungs."
+      },
+      {
+        id: 7, mod: 1,
+        q: "Match the medical pioneer to the correct diagnostic invention: Wilhelm Conrad Roentgen, Willem Einthoven, and Philip Drinker.",
+        opts: [
+          "X-ray, Electrocardiograph, Iron lung (respirator)",
+          "Stethoscope, Microscope, Sphygmomanometer",
+          "Centrifuge, Autoclave, Spectrophotometer",
+          "Hemocytometer, Urinometer, Glucometer"
+        ],
+        ans: 0,
+        rat: "Wilhelm Roentgen discovered X-rays (1895), Willem Einthoven developed the electrocardiograph (1903), and Philip Drinker invented the Drinker respirator ('iron lung', 1927)."
+      },
+      {
+        id: 8, mod: 1,
+        q: "Who established the first clinical laboratory in the United States in 1878 at Bellevue Hospital Medical College?",
+        opts: ["Dr. William Osler", "Dr. James Campbell Todd", "Dr. William H. Welch", "Dr. Douglas"],
+        ans: 2,
+        rat: "Dr. William H. Welch founded the first U.S. clinical laboratory at Bellevue Hospital Medical College in 1878 and became the first pathology professor at Johns Hopkins (1885)."
+      },
+      {
+        id: 9, mod: 1,
+        q: "Who authored 'A Manual of Clinical Diagnosis' (1908), which was later co-authored and retitled 'Clinical Diagnosis by Laboratory Methods' by Arthur Sanford?",
+        opts: ["Dr. John Kolmer", "Dr. James Campbell Todd", "Dr. Hermann Fehling", "Dr. Paul Freer"],
+        ans: 1,
+        rat: "Dr. James Campbell Todd wrote 'A Manual of Clinical Diagnosis' in 1908, which became the standard reference textbook in clinical laboratory medicine."
+      },
+      {
+        id: 10, mod: 1,
+        q: "In 1918, who published 'The Demand for and Training of Laboratory Technicians', calling for standardized education and certification of laboratory personnel?",
+        opts: ["Dr. John Kolmer", "Dr. William Osler", "Dr. Rudolf Virchow", "Dr. Douglas"],
+        ans: 0,
+        rat: "Dr. John Kolmer published 'The Demand for and Training of Laboratory Technicians' in 1918, advocating formal training programs."
+      },
+      {
+        id: 11, mod: 1,
+        q: "Which facility on Quiricada St., Sta. Cruz, Manila—introduced by the 26th Medical Laboratory of the 6th US Army in 1945—was reopened on October 1, 1945 by Dr. Pio de Roda and Dr. Mariano Icasiano?",
+        opts: [
+          "Bureau of Government Laboratories",
+          "Manila Public Health Laboratory",
+          "Laboratorio Municipal de Manila",
+          "Research Institute for Tropical Medicine"
+        ],
+        ans: 1,
+        rat: "Dr. Pio de Roda and Dr. Mariano Icasiano preserved and reopened the deserted US Army lab on Quiricada St. as the Manila Public Health Laboratory (with Dr. Prudencia Sta. Ana assisting in training)."
+      },
+      {
+        id: 12, mod: 1,
+        q: "Who is honored as the Founder of Medical Technology Education in the Philippines for establishing the first 4-year BSMT program at Philippine Union College in 1954?",
+        opts: ["Dr. Prudencia Sta. Ana", "Dr. Willa Hilgert Hedrick", "Dr. Jesse Umali", "Dean Zenaida Cajucom"],
+        ans: 1,
+        rat: "Dr. Willa Hilgert Hedrick established the first 4-year B.S. Medical Technology curriculum at Philippine Union College (PUC) and Manila Sanitarium Hospital in 1954; Dr. Jesse Umali was its first graduate (1956)."
+      },
+
+      // --- MODULE 2: PRACTICE OF MEDICAL TECHNOLOGY & R.A. 5527 (13-24) ---
+      {
+        id: 13, mod: 2,
+        q: "When was Republic Act No. 5527 (The Philippine Medical Technology Act of 1969) officially approved?",
+        opts: ["September 15, 1963", "June 21, 1969", "August 31, 1970", "June 28, 1974"],
+        ans: 1,
+        rat: "R.A. 5527 was approved on June 21, 1969, defining the practice of Medical Technology and establishing the Board of Medical Technology."
+      },
+      {
+        id: 14, mod: 2,
+        q: "Under Section 2 of R.A. 5527, Medical Technology is legally defined as an auxiliary branch of which discipline?",
+        opts: ["Public Health Administration", "Laboratory Medicine", "Clinical Pharmacy", "Preventive Epidemiology"],
+        ans: 1,
+        rat: "Section 2(a) of R.A. 5527 defines Medical Technology as an auxiliary branch of laboratory medicine aiding physicians in diagnosis, study, and treatment of disease."
+      },
+      {
+        id: 15, mod: 2,
+        q: "Under Section 2 of R.A. 5527 (as amended by P.D. 498 and P.D. 1534), who is legally defined as the duly registered physician specially trained in methods of laboratory medicine who serves as head of a clinical laboratory?",
+        opts: ["Medical Technologist", "Pathologist", "Medical Laboratory Technician", "Chief Phlebotomist"],
+        ans: 1,
+        rat: "A Pathologist is a duly registered physician specially trained in laboratory medicine and gross/microscopic study of tissues, secretions, and excretions."
+      },
+      {
+        id: 16, mod: 2,
+        q: "In a remote municipality where there is no licensed Pathologist, who is authorized under R.A. 5527 to supervise a Registered Medical Technologist?",
+        opts: [
+          "A senior Medical Technologist with 5 years experience",
+          "A licensed physician authorized by the Department of Health",
+          "A registered pharmacist",
+          "A municipal nurse"
+        ],
+        ans: 1,
+        rat: "R.A. 5527 allows a Registered Medical Technologist to practice under the supervision of a Pathologist or a licensed physician authorized by the DOH where no Pathologist is available."
+      },
+      {
+        id: 17, mod: 2,
+        q: "Which general average rating in the Medical Technology Licensure Examination qualifies an examinee for certification as a Medical Laboratory Technician?",
+        opts: ["65.0% to 69.9%", "70.0% to 74.9%", "75.0% to 79.9%", "60.0% to 64.9%"],
+        ans: 1,
+        rat: "Under R.A. 5527, an examinee who fails to pass the board exam (75% passing) but obtains a general average of 70% to 74.9% qualifies for registration as a Medical Laboratory Technician."
+      },
+      {
+        id: 18, mod: 2,
+        q: "Aside from board exam ratings of 70%–74.9%, which historical Civil Service examination qualified applicants for registration as a Medical Laboratory Technician under R.A. 5527?",
+        opts: [
+          "Civil Service Exam for Medical Technician given on March 21, 1964",
+          "Civil Service Sub-Professional Exam of 1969",
+          "DOH Sanitary Inspector Exam of 1972",
+          "PRC Pharmacy Aide Exam of 1974"
+        ],
+        ans: 0,
+        rat: "R.A. 5527 recognized individuals who passed the Civil Service examination for medical technician given on March 21, 1964."
+      },
+      {
+        id: 19, mod: 2,
+        q: "Which law amended Sections 16, 21, and 22 of R.A. 5527 on August 31, 1970, modifying examination qualifications and registration fees?",
+        opts: ["R.A. 6138", "P.D. 498", "P.D. 1534", "R.A. 4688"],
+        ans: 0,
+        rat: "Republic Act No. 6138 (approved August 31, 1970) was the first amendment to R.A. 5527, amending Sections 16, 21, and 22."
+      },
+      {
+        id: 20, mod: 2,
+        q: "Which Presidential Decree amended R.A. 5527 on June 28, 1974, broadening the practice definition (blood banking, clinical microscopy, histopathology) and allowing B.S. Public Health graduates to take the board exam?",
+        opts: ["P.D. 223", "P.D. 498", "P.D. 1534", "P.D. 856"],
+        ans: 1,
+        rat: "Presidential Decree No. 498 (June 28, 1974) expanded the definition of Medical Technology practice and allowed B.S. Public Health graduates to sit for the licensure exam."
+      },
+      {
+        id: 21, mod: 2,
+        q: "Which Presidential Decree (June 11, 1978) transferred supervision of the Medical Technology curriculum from the Council of Medical Technology Education to the Department of Education and Culture (now CHED)?",
+        opts: ["R.A. 6138", "P.D. 498", "P.D. 1534", "R.A. 7722"],
+        ans: 2,
+        rat: "Presidential Decree No. 1534 transferred curriculum oversight to the Department of Education and Culture (subsequently CHED under R.A. 7722)."
+      },
+      {
+        id: 22, mod: 2,
+        q: "Which of the following is the primary responsibility of a Phlebotomist within the clinical laboratory team?",
+        opts: [
+          "Signing off histopathology biopsy diagnoses",
+          "Performing proper patient identification, venipuncture/capillary collection, and specimen labeling",
+          "Approving external quality assurance proficiency reports",
+          "Prescribing iron supplements for anemic donors"
+        ],
+        ans: 1,
+        rat: "Phlebotomists specialize in pre-analytical blood collection, verifying patient identity, choosing proper additives, and ensuring safe, accurate specimen handling."
+      },
+      {
+        id: 23, mod: 2,
+        q: "Which action by a Medical Technologist constitutes unauthorized practice of medicine?",
+        opts: [
+          "Performing peripheral blood smear differentials",
+          "Interpreting lab results to issue a definitive clinical diagnosis and prescribing medication",
+          "Reporting a critical glucose result of 38 mg/dL to the attending physician",
+          "Rejecting a clotted EDTA tube"
+        ],
+        ans: 1,
+        rat: "Medical Technologists generate analytical data to aid physicians; diagnosing diseases and prescribing treatments are strictly within the legal scope of licensed physicians."
+      },
+      {
+        id: 24, mod: 2,
+        q: "Under R.A. 5527, a person who completed a two-year college course and has at least one year of laboratory experience may qualify for registration as a:",
+        opts: ["Registered Medical Technologist", "Associate Pathologist", "Medical Laboratory Technician", "Laboratory Director"],
+        ans: 2,
+        rat: "Section 21 of R.A. 5527 includes completion of at least two years of college plus at least one year of laboratory experience as a qualification route for Medical Laboratory Technician."
+      },
+
+      // --- MODULE 3: ETHICS & BIOETHICS (25-36) ---
+      {
+        id: 25, mod: 3,
+        q: "What is the primary distinction between Morality and Ethics?",
+        opts: [
+          "Morality applies only to legal statutes, while ethics applies only to religion",
+          "Morality refers to personal or cultural beliefs of right and wrong, whereas ethics is the systematic philosophical study and formal code of conduct",
+          "Ethics is optional for healthcare workers, while morality is enforced by the PRC",
+          "There is no difference between morality and ethics"
+        ],
+        ans: 1,
+        rat: "Morality reflects individual or cultural beliefs about good and bad, whereas ethics provides a structured philosophical and professional framework for right conduct."
+      },
+      {
+        id: 26, mod: 3,
+        q: "Which ethical framework holds that moral judgments are not absolute, but vary depending on cultural norms, traditions, or individual perspectives?",
+        opts: ["Ethical Absolutism", "Ethical Relativism", "Deontology", "Virtue Ethics"],
+        ans: 1,
+        rat: "Ethical Relativism posits that right and wrong are relative to cultural or social standards rather than universal moral absolutes."
+      },
+      {
+        id: 27, mod: 3,
+        q: "During a hemorrhagic fever outbreak, public health officials deploy an experimental ring-vaccination strategy based on what works practically to stop transmission rather than rigid adherence to standard protocols. Which ethical approach does this illustrate?",
+        opts: ["Ethical Pragmatism", "Kantian Deontology", "Nihilism", "Retributive Justice"],
+        ans: 0,
+        rat: "Ethical Pragmatism evaluates actions by their practical consequences and effectiveness in solving real-world problems."
+      },
+      {
+        id: 28, mod: 3,
+        q: "Utilitarianism judges the morality of an action primarily by whether it achieves:",
+        opts: [
+          "Strict obedience to institutional rules regardless of outcome",
+          "The greatest good (net benefit) for the greatest number of people",
+          "Maximum financial profit for the healthcare institution",
+          "Complete deference to physician authority"
+        ],
+        ans: 1,
+        rat: "Utilitarianism is a consequentialist theory aiming to maximize overall well-being ('the greatest good for the greatest number')."
+      },
+      {
+        id: 29, mod: 3,
+        q: "Which bioethical principle requires obtaining informed consent before venipuncture and respecting a competent patient's right to refuse testing?",
+        opts: ["Beneficence", "Autonomy", "Justice", "Fidelity"],
+        ans: 1,
+        rat: "Autonomy honors a patient's self-determination, bodily integrity, and right to make informed healthcare decisions."
+      },
+      {
+        id: 30, mod: 3,
+        q: "The Latin maxim 'Primum non nocere' ('First, do no harm') directly expresses which core principle of biomedical ethics?",
+        opts: ["Non-maleficence", "Autonomy", "Justice", "Veracity"],
+        ans: 0,
+        rat: "Non-maleficence obligates healthcare providers to avoid causing preventable injury, pain, or harm to patients."
+      },
+      {
+        id: 31, mod: 3,
+        q: "A Medical Technologist fabricates internal quality control values without running control samples ('dry-labbing'). Which ethical principles are most directly violated?",
+        opts: ["Autonomy and Justice", "Veracity and Non-maleficence", "Stewardship and Altruism", "Paternalism and Solidarity"],
+        ans: 1,
+        rat: "Falsifying data violates Veracity (truth-telling/honesty) and Non-maleficence (putting patients at risk of misdiagnosis and harm)."
+      },
+      {
+        id: 32, mod: 3,
+        q: "Processing a VIP patient's routine specimen ahead of an indigent patient's STAT specimen violates which bioethical principle?",
+        opts: ["Autonomy", "Confidentiality", "Justice", "Veracity"],
+        ans: 2,
+        rat: "Justice requires fair, equitable, and nondiscriminatory treatment based on clinical urgency rather than social status."
+      },
+      {
+        id: 33, mod: 3,
+        q: "Which Philippine law governs the protection of personal and sensitive medical information in clinical laboratories?",
+        opts: [
+          "R.A. 10173 (Data Privacy Act of 2012)",
+          "R.A. 9003 (Ecological Solid Waste Management Act)",
+          "R.A. 8749 (Philippine Clean Air Act)",
+          "R.A. 6969 (Toxic Substances Act)"
+        ],
+        ans: 0,
+        rat: "R.A. 10173 classifies health and medical records as sensitive personal information requiring strict confidentiality and security safeguards."
+      },
+      {
+        id: 34, mod: 3,
+        q: "Under the Philippine HIV and AIDS Policy Act (R.A. 11166), to whom may an adult patient's HIV test result be legally disclosed?",
+        opts: [
+          "The patient's employer upon company request",
+          "The patient directly (or authorized physician/representative with written consent)",
+          "Any relative who paid the laboratory bill",
+          "The local barangay council"
+        ],
+        ans: 1,
+        rat: "R.A. 11166 enforces strict HIV confidentiality; results are released only to the patient or individuals explicitly authorized in writing by the patient."
+      },
+      {
+        id: 35, mod: 3,
+        q: "Which ethical duty obligates a Medical Technologist to remain loyal to their professional oath, institutional commitments, and public trust?",
+        opts: ["Fidelity", "Relativism", "Paternalism", "Utilitarianism"],
+        ans: 0,
+        rat: "Fidelity involves faithfulness, loyalty, and keeping promises made to patients, colleagues, and the profession."
+      },
+      {
+        id: 36, mod: 3,
+        q: "According to the PAMET Code of Ethics, how should a Medical Technologist respond upon discovering an analytical error on a released report?",
+        opts: [
+          "Ignore it unless the physician complains",
+          "Promptly report the error, repeat the analysis, and issue a corrected report",
+          "Delete the electronic audit trail",
+          "Blame the phlebotomist verbally without documenting"
+        ],
+        ans: 1,
+        rat: "Professional integrity and Beneficence require immediate disclosure, corrective action, and issuing an amended report to protect patient care."
+      },
+
+      // --- MODULE 4: MEDICAL TERMINOLOGIES & ABBREVIATIONS (37-48) ---
+      {
+        id: 37, mod: 4,
+        q: "A cerebrospinal fluid specimen is logged as 'xanthochromic' after centrifugation. Based on its Greek prefix, what visual appearance does this indicate?",
+        opts: ["Bluish tint", "Yellow discoloration", "Milky white turbidity", "Bright red hemolysis"],
+        ans: 1,
+        rat: "The prefix 'xanth/o-' means yellow (from Greek xanthos), indicating yellow discoloration of CSF typically from bilirubin/hemoglobin breakdown."
+      },
+      {
+        id: 38, mod: 4,
+        q: "When analyzing a medical term to translate its meaning, which order of word elements is standard?",
+        opts: ["Prefix → Word Root → Suffix", "Suffix → Prefix → Word Root", "Word Root → Suffix → Prefix", "Combining Vowel → Root → Prefix"],
+        ans: 1,
+        rat: "Medical terms are read from the suffix (end) back to the prefix (beginning) and word root (middle)—for example, pericarditis = inflammation (-itis) around (peri-) the heart (cardi)."
+      },
+      {
+        id: 39, mod: 4,
+        q: "What happens to the combining vowel 'o' when a word root like 'nephr/o' is joined to a suffix beginning with a vowel such as '-itis'?",
+        opts: ["It is retained as nephroitits", "It is dropped to form nephritis", "It changes to 'e' as nephreitis", "It is hyphenated as nephro-itis"],
+        ans: 1,
+        rat: "A combining vowel is dropped before a suffix that starts with a vowel (nephr + itis = nephritis), but retained before a consonant (nephr/o/pathy)."
+      },
+      {
+        id: 40, mod: 4,
+        q: "Which medical term denotes an abnormal deficiency of all cellular elements (RBCs, WBCs, and platelets) in the peripheral blood?",
+        opts: ["Leukocytosis", "Pancytopenia", "Polycythemia", "Erythrocytosis"],
+        ans: 1,
+        rat: "Pan- (all) + cyt/o (cell) + -penia (deficiency) = pancytopenia."
+      },
+      {
+        id: 41, mod: 4,
+        q: "The suffix '-centesis' (as in arthrocentesis or amniocentesis) refers to:",
+        opts: ["Surgical excision", "Surgical puncture to aspirate fluid", "Visual examination with a scope", "Suturing of a wound"],
+        ans: 1,
+        rat: "'-centesis' indicates a surgical puncture to remove fluid from a body cavity or joint space."
+      },
+      {
+        id: 42, mod: 4,
+        q: "What do the prefixes 'brady-' and 'tachy-' respectively mean?",
+        opts: ["Slow and Fast", "Above and Below", "Inside and Outside", "Painful and Normal"],
+        ans: 0,
+        rat: "Brady- means slow (e.g., bradycardia), while tachy- means fast or rapid (e.g., tachycardia)."
+      },
+      {
+        id: 43, mod: 4,
+        q: "Which word root refers to the liver, and which refers to the kidney?",
+        opts: ["hepat/o and nephr/o", "cardi/o and gastr/o", "arthr/o and oste/o", "myel/o and encephal/o"],
+        ans: 0,
+        rat: "hepat/o refers to the liver (e.g., hepatitis) and nephr/o (or ren/o) refers to the kidney (e.g., nephrology)."
+      },
+      {
+        id: 44, mod: 4,
+        q: "The suffix '-algia' (as in myalgia or arthralgia) means:",
+        opts: ["Enlargement", "Pain", "Hardening", "Inflammation"],
+        ans: 1,
+        rat: "'-algia' denotes pain (e.g., myalgia = muscle pain; arthralgia = joint pain)."
+      },
+      {
+        id: 45, mod: 4,
+        q: "In clinical laboratory operations, what does the abbreviation 'TAT' stand for?",
+        opts: ["Total Antibody Titer", "Turnaround Time", "Tissue Analysis Technique", "Therapeutic Assay Test"],
+        ans: 1,
+        rat: "Turnaround Time (TAT) measures the interval from specimen collection/receipt to the release of verified laboratory results."
+      },
+      {
+        id: 46, mod: 4,
+        q: "What do the clinical laboratory abbreviations 'EQAS' and 'NRL' stand for?",
+        opts: [
+          "External Quality Assessment Scheme and National Reference Laboratory",
+          "Emergency Quantitative Assay System and Neonatal Research Lab",
+          "Electronic Quality Audit Standard and National Reagent List",
+          "Enzyme Qualitative Analysis Set and Normalized Reference Level"
+        ],
+        ans: 0,
+        rat: "EQAS (External Quality Assessment Scheme) evaluates inter-laboratory accuracy, overseen in the Philippines by designated National Reference Laboratories (NRLs)."
+      },
+      {
+        id: 47, mod: 4,
+        q: "What does the order abbreviation 'STAT' (from Latin statim) signify?",
+        opts: ["Perform after 8-hour fasting", "Process and report immediately", "Collect at bedtime", "Store frozen for batch run"],
+        ans: 1,
+        rat: "STAT (statim) designates highest priority requiring immediate collection, processing, and reporting."
+      },
+      {
+        id: 48, mod: 4,
+        q: "Which pair of abbreviations represents standard liver aminotransferases tested in Clinical Chemistry?",
+        opts: ["BUN and CREA", "AST and ALT", "PT and aPTT", "CBC and ESR"],
+        ans: 1,
+        rat: "AST (Aspartate Aminotransferase) and ALT (Alanine Aminotransferase) are key hepatocellular enzymes."
+      },
+
+      // --- MODULE 5: MT/CLS EDUCATION & CLINICAL LAB CLASSIFICATIONS (49-62) ---
+      {
+        id: 49, mod: 5,
+        q: "Which CHED Memorandum Order establishes the Policies, Standards, and Guidelines (PSGs) for the B.S. Medical Technology / Medical Laboratory Science program?",
+        opts: ["CMO No. 13, Series of 2017", "CMO No. 14, Series of 2006", "CMO No. 20, Series of 2013", "CMO No. 05, Series of 2020"],
+        ans: 0,
+        rat: "CHED CMO No. 13, Series of 2017 sets the current outcome-based curriculum standards for BSMT/BSMLS in the Philippines."
+      },
+      {
+        id: 50, mod: 5,
+        q: "Which Republic Act created the Commission on Higher Education (CHED) in 1994?",
+        opts: ["R.A. 7722", "R.A. 5527", "R.A. 8981", "R.A. 10912"],
+        ans: 0,
+        rat: "R.A. 7722 (Higher Education Act of 1994) established CHED to govern tertiary degree programs."
+      },
+      {
+        id: 51, mod: 5,
+        q: "Under CMO No. 13 s. 2017, Clinical Bacteriology has 3 lecture units and 2 laboratory units. Given that 1 lecture unit = 1 contact hour and 1 laboratory unit = 3 contact hours, how many total contact hours per week does this represent?",
+        opts: ["5 hours", "7 hours", "9 hours (3 lecture, 6 laboratory)", "11 hours"],
+        ans: 2,
+        rat: "3 lecture units × 1 hr = 3 hrs; 2 lab units × 3 hrs = 6 hrs; total = 9 contact hours per week."
+      },
+      {
+        id: 52, mod: 5,
+        q: "In the Medical Technology Licensure Examination, which four major subjects each carry a relative weight of 20%?",
+        opts: [
+          "Clinical Chemistry, Microbiology/Parasitology, Hematology, and Blood Banking/Immunology-Serology",
+          "Clinical Microscopy, Histopathology, Clinical Chemistry, and Hematology",
+          "Bacteriology, Parasitology, Mycology, and Virology",
+          "Phlebotomy, Laboratory Management, Bioethics, and Clinical Chemistry"
+        ],
+        ans: 0,
+        rat: "CC (20%), Micro/Para (20%), Hematology (20%), and ISBB (20%) total 80%, while Clinical Microscopy (10%) and Histopath/MT Laws/Ethics (10%) make up the remaining 20%."
+      },
+      {
+        id: 53, mod: 5,
+        q: "What is the combined relative weight of Clinical Microscopy and Histopathologic Techniques/MT Laws/Ethics in the Medical Technology Board Exam?",
+        opts: ["10%", "20% (10% each)", "30%", "40%"],
+        ans: 1,
+        rat: "Clinical Microscopy is weighted at 10%, and Histopathologic Techniques with MT Laws & Ethics is weighted at 10% (20% combined)."
+      },
+      {
+        id: 54, mod: 5,
+        q: "Which older law originally regulated the operation and maintenance of clinical laboratories in the Philippines prior to updated DOH administrative orders?",
+        opts: ["R.A. 4688 (Clinical Laboratory Law of 1966)", "R.A. 7719 (National Blood Services Act)", "R.A. 9165 (Dangerous Drugs Act)", "R.A. 4226 (Hospital Licensure Act)"],
+        ans: 0,
+        rat: "R.A. 4688 (approved June 18, 1966) is the Clinical Laboratory Law requiring DOH registration and licensing of clinical laboratories."
+      },
+      {
+        id: 55, mod: 5,
+        q: "Under DOH Administrative Order No. 2021-0037, which laboratory service capability adds routine clinical chemistry, quantitative platelet count, crossmatching (hospital-based), Gram stain, and KOH preparation on top of primary tests?",
+        opts: ["Primary Category", "Secondary Category", "Tertiary Category", "Limited Service Capability"],
+        ans: 1,
+        rat: "Secondary clinical laboratories provide all Primary services plus routine Clinical Chemistry, quantitative platelets, Gram/KOH stains, and crossmatching (for hospital-based)."
+      },
+      {
+        id: 56, mod: 5,
+        q: "Which minimum diagnostic tests are required of a Primary General Clinical Laboratory under DOH A.O. 2021-0037?",
+        opts: [
+          "Routine Hematology (CBC), Qualitative Platelet Determination, Routine Urinalysis, Routine Fecalysis, and Blood Typing (hospital-based)",
+          "Culture & Sensitivity, Coagulation studies, and Special Chemistry",
+          "ELISA HIV screening, Western Blot, and PCR",
+          "Surgical biopsy processing and frozen sections"
+        ],
+        ans: 0,
+        rat: "Primary laboratories perform basic routine hematology, qualitative platelets, urinalysis, fecalysis, and blood typing (for hospital-based facilities)."
+      },
+      {
+        id: 57, mod: 5,
+        q: "Microbiology (culture & sensitivity), Immunology/Serology, Special Chemistry, and Special Hematology (coagulation) are required capabilities of which laboratory category?",
+        opts: ["Primary", "Secondary", "Tertiary", "Mobile Clinical Lab"],
+        ans: 2,
+        rat: "Tertiary clinical laboratories offer the full spectrum of routine plus specialized chemistry, hematology/coagulation, immunology/serology, and microbiology C&S."
+      },
+      {
+        id: 58, mod: 5,
+        q: "Which Philippine National Reference Laboratory (NRL) is designated for Hematology, Immunohematology, Immunopathology, and Anatomic Pathology of Renal Diseases?",
+        opts: [
+          "National Kidney and Transplant Institute (NKTI)",
+          "Research Institute for Tropical Medicine (RITM)",
+          "Lung Center of the Philippines (LCP)",
+          "East Avenue Medical Center (EAMC)"
+        ],
+        ans: 0,
+        rat: "NKTI serves as the NRL for Hematology, Immunohematology, and Renal Pathology; RITM handles Infectious/Tropical Diseases; LCP handles Clinical Chemistry; EAMC handles Toxicology/Environmental Health."
+      },
+      {
+        id: 59, mod: 5,
+        q: "Which National Reference Laboratory is designated for Clinical Chemistry?",
+        opts: [
+          "Lung Center of the Philippines (LCP)",
+          "San Lazaro Hospital (SACCL)",
+          "Philippine Heart Center (PHC)",
+          "National Children's Hospital"
+        ],
+        ans: 0,
+        rat: "The Lung Center of the Philippines (LCP) is the DOH-designated National Reference Laboratory for Clinical Chemistry."
+      },
+      {
+        id: 60, mod: 5,
+        q: "Under DOH A.O. 2021-0037, within what maximum radius from its licensed main base clinical laboratory may a Mobile Clinical Laboratory operate?",
+        opts: ["25 km radius", "50 km radius", "100 km radius", "250 km radius"],
+        ans: 2,
+        rat: "A Mobile Clinical Laboratory is permitted to operate within a 100-km radius from its main licensed clinical laboratory."
+      },
+      {
+        id: 61, mod: 5,
+        q: "In the Total Testing Process, which phase accounts for the highest proportion of laboratory errors (46%–68%)?",
+        opts: ["Pre-analytical phase", "Analytical phase", "Post-analytical phase", "Quality control phase"],
+        ans: 0,
+        rat: "Pre-analytical errors (patient misidentification, hemolysis, wrong tube additive, improper transport) account for 46%–68% of total lab errors."
+      },
+      {
+        id: 62, mod: 5,
+        q: "Under DOH A.O. 2021-0037, a laboratory operating independently outside of a hospital or medical institution is classified by institutional character as:",
+        opts: ["Institution-based", "Non-institution-based (Freestanding)", "Limited Service Capability", "Government Reference"],
+        ans: 1,
+        rat: "Clinical laboratories are classified by institutional character into Institution-based (inside a hospital/clinic) or Non-institution-based (freestanding)."
+      },
+
+      // --- MODULE 6: BIOSAFETY & BIOSECURITY (63-76) ---
+      {
+        id: 63, mod: 6,
+        q: "Which statement accurately differentiates Laboratory Biosafety from Laboratory Biosecurity?",
+        opts: [
+          "Biosafety protects people from dangerous pathogens; biosecurity protects dangerous pathogens from unauthorized access, theft, or misuse",
+          "Biosafety protects pathogens from theft; biosecurity protects workers from needle sticks",
+          "Biosafety applies only to BSL-4; biosecurity applies only to BSL-1",
+          "Biosafety is governed by police; biosecurity is achieved solely with lab coats"
+        ],
+        ans: 0,
+        rat: "Biosafety prevents unintentional exposure/accidental release ('protecting people from bugs'), whereas Biosecurity prevents loss, theft, diversion, or intentional misuse ('protecting bugs from bad people')."
+      },
+      {
+        id: 64, mod: 6,
+        q: "Which WHO Risk Group characterizes biological agents that pose high individual risk and high community risk, cause life-threatening disease, and lack effective prophylaxis or treatment?",
+        opts: ["Risk Group 1", "Risk Group 2", "Risk Group 3", "Risk Group 4"],
+        ans: 3,
+        rat: "Risk Group 4 agents (e.g., Ebola, Marburg, Lassa viruses) carry high individual and high community risk with no effective treatment or vaccine."
+      },
+      {
+        id: 65, mod: 6,
+        q: "Non-pathogenic Escherichia coli and Bacillus subtilis, which are unlikely to cause disease in healthy adults, require which containment level?",
+        opts: ["BSL-1", "BSL-2", "BSL-3", "BSL-4"],
+        ans: 0,
+        rat: "BSL-1 applies to well-characterized Risk Group 1 organisms not known to consistently cause disease in healthy adult humans."
+      },
+      {
+        id: 66, mod: 6,
+        q: "Routine hospital clinical laboratories handling bloodborne or moderate-risk pathogens such as HBV, HIV, Staphylococcus aureus, and Salmonella operate at which level?",
+        opts: ["BSL-1", "BSL-2", "BSL-3", "BSL-4"],
+        ans: 1,
+        rat: "BSL-2 is standard for clinical diagnostic laboratories working with Risk Group 2 agents transmitted via percutaneous injury, ingestion, or mucous membrane exposure."
+      },
+      {
+        id: 67, mod: 6,
+        q: "A diagnostic laboratory propagates Mycobacterium tuberculosis, SARS-CoV-2, or Yersinia pestis—agents transmitted via infectious aerosols causing serious/lethal disease. Which containment level and airflow are required?",
+        opts: [
+          "BSL-1 with open windows",
+          "BSL-2 with positive room pressure",
+          "BSL-3 with biosafety cabinets and controlled directional negative airflow",
+          "BSL-4 with open bench work"
+        ],
+        ans: 2,
+        rat: "BSL-3 requires controlled double-door entry, directional inward (negative) airflow, HEPA-filtered exhaust, and manipulation of all infectious materials inside BSCs."
+      },
+      {
+        id: 68, mod: 6,
+        q: "Ebola and Marburg hemorrhagic fever viruses must be manipulated inside a Class III Biosafety Cabinet or in a suit laboratory with positive-pressure personnel suits at which level?",
+        opts: ["BSL-1", "BSL-2", "BSL-3", "BSL-4"],
+        ans: 3,
+        rat: "BSL-4 provides maximum containment for exotic, life-threatening aerosol-transmitted agents lacking vaccines or cures."
+      },
+      {
+        id: 69, mod: 6,
+        q: "Which Biosafety Cabinet protects personnel and the environment via inward airflow and HEPA filtration, but does NOT protect the specimen/product inside from room air contamination?",
+        opts: ["Class I BSC", "Class II Type A2 BSC", "Class II Type B2 BSC", "Class III BSC"],
+        ans: 0,
+        rat: "Class I BSCs draw unsterilized room air inward across the work surface, protecting the worker and environment (via HEPA exhaust) but not the product."
+      },
+      {
+        id: 70, mod: 6,
+        q: "Which Biosafety Cabinet class is most widely used in clinical microbiology because it protects personnel, the sterile product/culture, and the environment?",
+        opts: ["Class I BSC", "Class II BSC", "Class III BSC", "Horizontal Laminar Flow Clean Bench"],
+        ans: 1,
+        rat: "Class II BSCs use vertical HEPA-filtered laminar airflow plus inward face velocity to protect personnel, product, and environment simultaneously."
+      },
+      {
+        id: 71, mod: 6,
+        q: "Which Class II BSC subtype exhausts 100% of air directly outside the building through dedicated hard-ducting (zero recirculation) and is suitable for volatile toxic chemicals and radionuclides?",
+        opts: ["Class II Type A1", "Class II Type A2", "Class II Type B2", "Class I"],
+        ans: 2,
+        rat: "Class II Type B2 ('total exhaust') cabinets recirculate 0% of air and hard-duct 100% through HEPA filters to the exterior."
+      },
+      {
+        id: 72, mod: 6,
+        q: "Which Biosafety Cabinet is a gas-tight, totally enclosed negative-pressure cabinet equipped with attached heavy-duty rubber gloves for BSL-4 agents?",
+        opts: ["Class I BSC", "Class II Type A1 BSC", "Class II Type B1 BSC", "Class III BSC"],
+        ans: 3,
+        rat: "The Class III BSC ('glovebox') provides the highest physical barrier containment with supply and double-HEPA exhaust filtration."
+      },
+      {
+        id: 73, mod: 6,
+        q: "Why must a horizontal laminar flow clean bench NEVER be used when handling infectious clinical specimens?",
+        opts: [
+          "It blows HEPA-filtered air outward directly toward the operator's face, exposing them to infectious aerosols",
+          "It lacks a work surface",
+          "It operates under extreme negative pressure",
+          "It destroys glass Petri dishes"
+        ],
+        ans: 0,
+        rat: "Horizontal clean benches protect only the product (e.g., sterile media/IV prep) by blowing air directly at the user—making them hazardous for infectious agents."
+      },
+      {
+        id: 74, mod: 6,
+        q: "What is the proper CDC-recommended sequence for DONNING (putting on) Personal Protective Equipment?",
+        opts: [
+          "Gloves → Gown → Mask → Goggles",
+          "Gown → Mask/Respirator → Goggles/Face Shield → Gloves",
+          "Mask → Gloves → Goggles → Gown",
+          "Goggles → Gloves → Gown → Mask"
+        ],
+        ans: 1,
+        rat: "Donning sequence: 1) Gown, 2) Mask or N95 respirator, 3) Goggles or face shield, 4) Gloves (pulled over gown cuffs)."
+      },
+      {
+        id: 75, mod: 6,
+        q: "What is the proper CDC-recommended sequence for DOFFING (removing) PPE to minimize self-contamination?",
+        opts: [
+          "Mask → Gown → Goggles → Gloves",
+          "Gown → Gloves → Mask → Goggles",
+          "Gloves → Goggles/Face Shield → Gown → Mask/Respirator",
+          "Goggles → Mask → Gloves → Gown"
+        ],
+        ans: 2,
+        rat: "Doffing removes the most contaminated items first: 1) Gloves, 2) Goggles/face shield, 3) Gown, 4) Mask/respirator (followed by immediate hand hygiene)."
+      },
+      {
+        id: 76, mod: 6,
+        q: "Which of the following is an example of a laboratory BIOSECURITY measure rather than a biosafety measure?",
+        opts: [
+          "Biometric access control, locked pathogen freezers, and dual-person inventory audits",
+          "Using sealed centrifuge safety cups",
+          "Wearing fluid-resistant lab gowns and N95 respirators",
+          "Installing an emergency eyewash station"
+        ],
+        ans: 0,
+        rat: "Access restrictions, locked storage, background screening, and inventory accountability protect valuable/dangerous pathogens against unauthorized removal or misuse."
+      },
+
+      // --- MODULE 7: BIORISK MANAGEMENT (77-84) ---
+      {
+        id: 77, mod: 7,
+        q: "Which international standard specifies requirements for a Biorisk Management System (evolving from CEN Workshop Agreement CWA 15793)?",
+        opts: ["ISO 9001:2015", "ISO 35001:2019", "ISO 14001:2015", "ISO 22000:2018"],
+        ans: 1,
+        rat: "ISO 35001:2019 ('Biorisk management for laboratories and other related organisations') succeeded CWA 15793 as the global biorisk standard."
+      },
+      {
+        id: 78, mod: 7,
+        q: "In the WHO Biorisk Management framework, what do the letters A-M-P represent?",
+        opts: [
+          "Analysis, Monitoring, Prevention",
+          "Assessment, Mitigation, Performance",
+          "Authorization, Management, Protection",
+          "Auditing, Maintenance, Preparedness"
+        ],
+        ans: 1,
+        rat: "The AMP model stands for Assessment (risk identification & evaluation), Mitigation (control implementation), and Performance (verification & continuous improvement)."
+      },
+      {
+        id: 79, mod: 7,
+        q: "What is the key conceptual difference between a Hazard and a Risk?",
+        opts: [
+          "A hazard is the inherent potential source of harm; risk is the combination of the likelihood of an event occurring and the severity of its consequences",
+          "A hazard only exists outdoors; risk only exists inside hospitals",
+          "Hazard and risk are identical terms in ISO 35001",
+          "Risk is the pathogen itself; hazard is the PPE worn"
+        ],
+        ans: 0,
+        rat: "A hazard is anything with the potential to cause harm (e.g., an infectious agent), whereas Risk = Likelihood × Severity (Consequences)."
+      },
+      {
+        id: 80, mod: 7,
+        q: "In the 5-step Biorisk Assessment process, which action immediately follows Hazard Identification and Risk Characterization?",
+        opts: [
+          "Determining whether existing controls are adequate and deciding if risk is acceptable",
+          "Purchasing expensive automated analyzers",
+          "Destroying all laboratory records",
+          "Eliminating all staff training"
+        ],
+        ans: 0,
+        rat: "After gathering information, identifying hazards, and characterizing likelihood/consequences, the team evaluates whether current controls reduce risk to an acceptable level."
+      },
+      {
+        id: 81, mod: 7,
+        q: "In the Hierarchy of Biorisk Controls, which control tier is the MOST effective at eliminating exposure?",
+        opts: [
+          "Personal Protective Equipment (PPE)",
+          "Administrative Controls",
+          "Engineering Controls",
+          "Elimination"
+        ],
+        ans: 3,
+        rat: "Hierarchy from most to least effective: 1) Elimination, 2) Substitution, 3) Engineering Controls, 4) Administrative Controls, 5) PPE."
+      },
+      {
+        id: 82, mod: 7,
+        q: "Replacing live viral culture propagation with a non-propagative rapid antigen or PCR test is an example of which biorisk mitigation strategy?",
+        opts: ["Substitution", "Administrative Control", "Personal Protective Equipment", "Waste Incineration"],
+        ans: 0,
+        rat: "Substitution replaces a high-hazard agent or procedure with a lower-hazard alternative."
+      },
+      {
+        id: 83, mod: 7,
+        q: "Biosafety cabinets, negative-pressure rooms, HEPA filtration, and safety centrifuge cups belong to which tier of the Hierarchy of Controls?",
+        opts: ["Elimination", "Engineering Controls", "Administrative Controls", "PPE"],
+        ans: 1,
+        rat: "Engineering controls are physical barriers and mechanical facility designs that isolate personnel from biological hazards."
+      },
+      {
+        id: 84, mod: 7,
+        q: "Standard Operating Procedures (SOPs), Hepatitis B immunization programs, safety signage, and staff competency training are classified as:",
+        opts: [
+          "Elimination controls",
+          "Substitution controls",
+          "Engineering controls",
+          "Administrative and work practice controls"
+        ],
+        ans: 3,
+        rat: "Administrative controls modify how people work through policies, SOPs, vaccinations, restricted access rules, and training."
+      },
+
+      // --- MODULE 8: PROFESSIONAL ORGANIZATIONS & CPD (85-92) ---
+      {
+        id: 85, mod: 8,
+        q: "Who is recognized as the 'Father of PAMET' for organizing the founding meeting of the Philippine Association of Medical Technologists on September 15, 1963?",
+        opts: ["Charlemagne T. Tamondong", "Crisanto G. Almario", "Dr. Gustavo U. Reyes", "Nardito D. Moraleta"],
+        ans: 1,
+        rat: "Crisanto G. Almario organized the founding meeting of PAMET on September 15, 1963, at the Public Health Laboratory on Quiricada St., Sta. Cruz, Manila."
+      },
+      {
+        id: 86, mod: 8,
+        q: "Who was elected as the first President of PAMET during its first national convention at Far Eastern University on September 20, 1964?",
+        opts: ["Crisanto G. Almario", "Charlemagne T. Tamondong", "Nardito D. Moraleta", "Ronaldo E. Puno"],
+        ans: 1,
+        rat: "Charlemagne T. Tamondong served as PAMET's first President (1964–1967), followed by Nardito D. Moraleta as second President."
+      },
+      {
+        id: 87, mod: 8,
+        q: "When was PAMET officially registered with the Securities and Exchange Commission (SEC)?",
+        opts: ["September 15, 1963", "September 20, 1964", "June 21, 1969", "October 14, 1969"],
+        ans: 3,
+        rat: "PAMET was registered with the SEC on October 14, 1969 (under President Nardito D. Moraleta)."
+      },
+      {
+        id: 88, mod: 8,
+        q: "On the official PAMET insignia, what do the triangle and the color green respectively symbolize?",
+        opts: [
+          "Trilogy of love, respect, and integrity, and the color of health",
+          "Three major islands of the Philippines and agricultural wealth",
+          "Pathologist, Medical Technologist, and Technician, and surgical scrubs",
+          "Education, Research, and Practice, and environmental recycling"
+        ],
+        ans: 0,
+        rat: "In the PAMET seal: Circle = continuous involvement; Triangle = trilogy of love, respect, and integrity; Microscope & Snake = science of MedTech; Green = color of health; 1964 = first national convention."
+      },
+      {
+        id: 89, mod: 8,
+        q: "Which national organization represents all recognized schools of Medical Technology and Public Health in the Philippines (established May 1970 with Dr. Gustavo U. Reyes as first President)?",
+        opts: ["PAMET", "PASMETH", "PHISMETS", "IFBLS"],
+        ans: 1,
+        rat: "PASMETH (Philippine Association of Schools of Medical Technology and Public Health, Inc.) is the national association of accredited academic institutions."
+      },
+      {
+        id: 90, mod: 8,
+        q: "What is the national organization of Medical Technology students operating under the guidance of PASMETH (organized in 2002)?",
+        opts: ["PHISMETS", "ASCPi", "PAMET-Junior", "IFBLS"],
+        ans: 0,
+        rat: "PHISMETS (Philippine Society of Medical Technology Students) was organized in 2002 under PASMETH during Dean Zenaida Cajucom's term."
+      },
+      {
+        id: 91, mod: 8,
+        q: "Which Republic Act is known as the Continuing Professional Development (CPD) Act of 2016?",
+        opts: ["R.A. 5527", "R.A. 10912", "R.A. 10173", "R.A. 8981"],
+        ans: 1,
+        rat: "R.A. 10912 (CPD Act of 2016) mandates continuing professional development for all PRC-regulated professions."
+      },
+      {
+        id: 92, mod: 8,
+        q: "Under PRC Resolution No. 2019-1146, how many CPD credit units are required for Registered Medical Technologists to renew their Professional Identification Card (PIC) every 3 years?",
+        opts: ["10 credit units", "15 credit units", "30 credit units", "45 credit units"],
+        ans: 1,
+        rat: "PRC Resolution No. 2019-1146 reduced the renewal requirement during the transition period to 15 CPD credit units every 3 years."
+      },
+
+      // --- MODULE 9: HEALTHCARE WASTE MANAGEMENT (93-100) ---
+      {
+        id: 93, mod: 9,
+        q: "According to the World Health Organization (WHO) and DOH Healthcare Waste Management Manual, approximately what percentage of total waste generated by healthcare activities is general, non-hazardous waste?",
+        opts: ["10% to 25%", "40% to 50%", "75% to 90%", "95% to 99%"],
+        ans: 2,
+        rat: "About 75%–90% of healthcare waste is comparable to domestic/general non-hazardous waste, while 10%–25% is hazardous and requires special treatment."
+      },
+      {
+        id: 94, mod: 9,
+        q: "Which category of healthcare waste is considered the MOST hazardous/dangerous due to the combined risk of physical trauma and direct bloodborne pathogen inoculation?",
+        opts: ["General dry waste", "Sharps waste (needles, lancets, broken glass)", "Pressurized aerosol cans", "Expired office stationery"],
+        ans: 1,
+        rat: "Sharps pose a dual hazard of physical injury and direct percutaneous transmission of HBV, HCV, HIV, and other pathogens."
+      },
+      {
+        id: 95, mod: 9,
+        q: "Under the DOH color-coding scheme, which bag color is designated for infectious and pathological waste (e.g., blood-soaked gauze, used gloves, culture plates, tissues)?",
+        opts: ["Black", "Green", "Yellow", "Orange"],
+        ans: 2,
+        rat: "Yellow liners/bins are strictly designated for infectious and pathological/anatomical waste."
+      },
+      {
+        id: 96, mod: 9,
+        q: "Expired laboratory reagents, formaldehyde, xylene, and chemical wastes with pH < 2 or pH > 12 must be placed in which color-coded container?",
+        opts: ["Green", "Yellow with black band", "Black", "Orange"],
+        ans: 1,
+        rat: "Yellow with a black band designates chemical and pharmaceutical wastes (including heavy metals and corrosive acids/bases)."
+      },
+      {
+        id: 97, mod: 9,
+        q: "Radioactive waste from Radioimmunoassay (RIA) kits or nuclear medicine procedures must be segregated into which color-coded container?",
+        opts: ["Orange", "Yellow", "Green", "Black"],
+        ans: 0,
+        rat: "Orange containers with the radiation trefoil symbol are used for radioactive healthcare waste regulated by the PNRI."
+      },
+      {
+        id: 98, mod: 9,
+        q: "General non-infectious DRY waste (paper, boxes) and general non-infectious WET biodegradable waste (food leftovers) are respectively placed in:",
+        opts: [
+          "Black and Green bags",
+          "Yellow and Red bags",
+          "Orange and Yellow-with-black-band bags",
+          "Green and Black bags"
+        ],
+        ans: 0,
+        rat: "Black = general non-infectious dry waste; Green = general non-infectious wet/biodegradable waste."
+      },
+      {
+        id: 99, mod: 9,
+        q: "Why does the DOH Healthcare Waste Management guideline prohibit the incineration of healthcare wastes containing or treated with chlorine (such as PVC plastics or bleach-disinfected items)?",
+        opts: [
+          "It generates dioxins and furans, which are potent human carcinogens",
+          "It causes autoclave pressure gauges to freeze",
+          "It turns glass containers into radioactive isotopes",
+          "It neutralizes municipal landfill soil"
+        ],
+        ans: 0,
+        rat: "Burning chlorinated plastics or bleach-treated waste releases toxic dioxins and furans, which are carcinogenic persistent organic pollutants."
+      },
+      {
+        id: 100, mod: 9,
+        q: "Which Philippine law prohibits the burn incineration of biomedical waste, mandating non-burn thermal treatment technologies such as autoclaving or microwaving?",
+        opts: [
+          "R.A. 8749 (Philippine Clean Air Act of 1999)",
+          "R.A. 5527 (Medical Technology Act of 1969)",
+          "R.A. 10912 (CPD Act of 2016)",
+          "R.A. 11166 (Philippine HIV and AIDS Policy Act)"
+        ],
+        ans: 0,
+        rat: "Section 20 of R.A. 8749 (Philippine Clean Air Act of 1999) bans biomedical waste incineration, requiring non-burn disinfection/sterilization methods."
+      }
+    ];
+
+    // =========================================================================
+    // STATE MANAGEMENT & LOCAL STORAGE PERSISTENCE
+    // =========================================================================
+    const STORAGE_KEY = 'mlsprac01_quiz_state_v1';
+
+    let state = {
+      mode: 'study',          // 'study' | 'exam'
+      moduleFilter: 'ALL',    // 'ALL' | '1'..'9' | 'MISSED'
+      currentIndex: 0,        // Index within filteredQuestions
+      answers: {},            // { [questionId]: selectedOptionIndex }
+      flagged: {},            // { [questionId]: true }
+      examSubmitted: false,
+      examStartTime: Date.now()
+    };
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          state = { ...state, ...parsed };
+        }
+      } catch (e) {
+        console.warn('Unable to load saved state:', e);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn('Unable to save state:', e);
+      }
+    }
+
+    // =========================================================================
+    // FILTERING & HELPERS
+    // =========================================================================
+    function getFilteredQuestions() {
+      if (state.moduleFilter === 'ALL') return QUESTIONS;
+      if (state.moduleFilter === 'MISSED') {
+        return QUESTIONS.filter(q => state.answers[q.id] !== undefined && state.answers[q.id] !== q.ans);
+      }
+      const modNum = parseInt(state.moduleFilter, 10);
+      return QUESTIONS.filter(q => q.mod === modNum);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // =========================================================================
+    // DOM ELEMENTS
+    // =========================================================================
+    const elModuleFilter = document.getElementById('moduleFilter');
+    const elModeStudy = document.getElementById('modeStudy');
+    const elModeExam = document.getElementById('modeExam');
+    const elBtnToggleNav = document.getElementById('btnToggleNav');
+    const elNavigatorPanel = document.getElementById('navigatorPanel');
+    const elNavigatorGrid = document.getElementById('navigatorGrid');
+    const elNavBadge = document.getElementById('navBadge');
+    const elTopProgressBar = document.getElementById('topProgressBar');
+
+    const elStatAnswered = document.getElementById('statAnswered');
+    const elStatTotal = document.getElementById('statTotal');
+    const elStatScoreWrap = document.getElementById('statScoreWrap');
+    const elStatCorrect = document.getElementById('statCorrect');
+    const elStatPercent = document.getElementById('statPercent');
+    const elStatFlagged = document.getElementById('statFlagged');
+
+    const elExamTimerWrap = document.getElementById('examTimerWrap');
+    const elExamTimerDisplay = document.getElementById('examTimerDisplay');
+    const elBtnSubmitExam = document.getElementById('btnSubmitExam');
+
+    const elQuestionCard = document.getElementById('questionCard');
+    const elQNumberBadge = document.getElementById('qNumberBadge');
+    const elQModuleTag = document.getElementById('qModuleTag');
+    const elBtnFlagQuestion = document.getElementById('btnFlagQuestion');
+    const elFlagIcon = document.getElementById('flagIcon');
+    const elFlagText = document.getElementById('flagText');
+    const elQStem = document.getElementById('qStem');
+    const elOptionsContainer = document.getElementById('optionsContainer');
+    const elRationaleBox = document.getElementById('rationaleBox');
+    const elRationaleHeader = document.getElementById('rationaleHeader');
+    const elRationaleText = document.getElementById('rationaleText');
+
+    const elBtnPrev = document.getElementById('btnPrev');
+    const elBtnNext = document.getElementById('btnNext');
+
+    const elResultsSection = document.getElementById('resultsSection');
+    const elResScoreFraction = document.getElementById('resScoreFraction');
+    const elResPercentage = document.getElementById('resPercentage');
+    const elResRatingBadge = document.getElementById('resRatingBadge');
+    const elModuleBreakdownList = document.getElementById('moduleBreakdownList');
+
+    // =========================================================================
+    // RENDER FUNCTIONS
+    // =========================================================================
+    function updateStats() {
+      const totalAll = QUESTIONS.length;
+      let answeredCount = 0;
+      let correctCount = 0;
+      let flaggedCount = 0;
+
+      QUESTIONS.forEach(q => {
+        if (state.answers[q.id] !== undefined) {
+          answeredCount++;
+          if (state.answers[q.id] === q.ans) correctCount++;
+        }
+        if (state.flagged[q.id]) flaggedCount++;
+      });
+
+      const pct = answeredCount > 0 ? Math.round((correctCount / answeredCount) * 100) : 0;
+
+      elStatAnswered.textContent = answeredCount;
+      elStatTotal.textContent = totalAll;
+      elStatCorrect.textContent = correctCount;
+      elStatPercent.textContent = `${pct}%`;
+      elStatFlagged.textContent = flaggedCount;
+      elNavBadge.textContent = `${answeredCount}/${totalAll}`;
+      elTopProgressBar.style.width = `${(answeredCount / totalAll) * 100}%`;
+
+      // Hide live score in unsubmitted Mock Exam Mode
+      if (state.mode === 'exam' && !state.examSubmitted) {
+        elStatScoreWrap.classList.add('hidden');
+      } else {
+        elStatScoreWrap.classList.remove('hidden');
+      }
+    }
+
+    function updateModeUI() {
+      elModuleFilter.value = state.moduleFilter;
+
+      if (state.mode === 'study') {
+        elModeStudy.className = 'py-2 px-3 rounded-lg text-xs sm:text-sm font-bold transition bg-white text-brand-900 shadow-sm';
+        elModeExam.className = 'py-2 px-3 rounded-lg text-xs sm:text-sm font-bold transition text-slate-600 hover:text-slate-900';
+        elExamTimerWrap.classList.add('hidden');
+        elExamTimerWrap.classList.remove('flex');
+        elBtnSubmitExam.textContent = 'View Score Summary';
+      } else {
+        elModeExam.className = 'py-2 px-3 rounded-lg text-xs sm:text-sm font-bold transition bg-white text-brand-900 shadow-sm';
+        elModeStudy.className = 'py-2 px-3 rounded-lg text-xs sm:text-sm font-bold transition text-slate-600 hover:text-slate-900';
+        elExamTimerWrap.classList.remove('hidden');
+        elExamTimerWrap.classList.add('flex');
+        elBtnSubmitExam.textContent = state.examSubmitted ? 'View Results' : 'Submit Mock Exam';
+      }
+    }
+
+    function renderNavigatorGrid() {
+      const list = getFilteredQuestions();
+      elNavigatorGrid.innerHTML = '';
+
+      list.forEach((q, idx) => {
+        const userAns = state.answers[q.id];
+        const isAnswered = userAns !== undefined;
+        const isCorrect = isAnswered && userAns === q.ans;
+        const isFlagged = !!state.flagged[q.id];
+        const isCurrent = idx === state.currentIndex;
+
+        let btnStyle = 'bg-slate-100 text-slate-700 border-slate-300 hover:bg-slate-200';
+        if (isAnswered) {
+          if (state.mode === 'exam' && !state.examSubmitted) {
+            btnStyle = 'bg-brand-600 text-white border-brand-700';
+          } else {
+            btnStyle = isCorrect
+              ? 'bg-emerald-500 text-white border-emerald-600'
+              : 'bg-rose-500 text-white border-rose-600';
+          }
+        }
+
+        const ringClass = isCurrent ? 'ring-2 ring-offset-1 ring-brand-900 font-extrabold' : 'font-semibold';
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `relative py-1.5 rounded-lg text-xs border transition ${btnStyle} ${ringClass}`;
+        btn.textContent = q.id;
+        if (isFlagged) {
+          const dot = document.createElement('span');
+          dot.className = 'absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-amber-400 border border-white';
+          btn.appendChild(dot);
+        }
+        btn.addEventListener('click', () => {
+          state.currentIndex = idx;
+          saveState();
+          renderQuestion();
+          renderNavigatorGrid();
+        });
+        elNavigatorGrid.appendChild(btn);
+      });
+    }
+
+    function renderQuestion() {
+      const list = getFilteredQuestions();
+
+      if (list.length === 0) {
+        elQNumberBadge.textContent = '0 Items';
+        elQModuleTag.textContent = 'Filter Empty';
+        elQStem.textContent = 'No questions match this filter! Switch back to "All Modules" to continue.';
+        elOptionsContainer.innerHTML = '';
+        elRationaleBox.classList.add('hidden');
+        elBtnPrev.disabled = true;
+        elBtnNext.disabled = true;
+        return;
+      }
+
+      if (state.currentIndex >= list.length) state.currentIndex = 0;
+      if (state.currentIndex < 0) state.currentIndex = 0;
+
+      const q = list[state.currentIndex];
+      const userAns = state.answers[q.id];
+      const isAnswered = userAns !== undefined;
+      const showFeedback = (state.mode === 'study' && isAnswered) || (state.mode === 'exam' && state.examSubmitted);
+
+      elQNumberBadge.textContent = `Item #${q.id} (${state.currentIndex + 1} of ${list.length})`;
+      elQModuleTag.textContent = MODULES[q.mod];
+      elQStem.textContent = `${q.id}. ${q.q}`;
+
+      // Flag button state
+      if (state.flagged[q.id]) {
+        elFlagIcon.textContent = '★';
+        elFlagText.textContent = 'Flagged';
+        elBtnFlagQuestion.className = 'px-3 py-1.5 rounded-xl text-xs font-bold border border-amber-300 bg-amber-50 text-amber-800 transition flex items-center gap-1.5';
+      } else {
+        elFlagIcon.textContent = '☆';
+        elFlagText.textContent = 'Flag for Review';
+        elBtnFlagQuestion.className = 'px-3 py-1.5 rounded-xl text-xs font-bold border border-slate-200 bg-slate-50 hover:bg-amber-50 text-slate-600 transition flex items-center gap-1.5';
+      }
+
+      // Render Options
+      const letters = ['A', 'B', 'C', 'D'];
+      elOptionsContainer.innerHTML = '';
+
+      q.opts.forEach((optText, optIdx) => {
+        const isSelected = userAns === optIdx;
+        const isCorrectOpt = q.ans === optIdx;
+
+        let cardClass = 'border-slate-200 bg-white hover:bg-slate-50 text-slate-800';
+        let badgeClass = 'bg-slate-100 text-slate-700 border-slate-300';
+        let statusIcon = '';
+
+        if (showFeedback) {
+          if (isCorrectOpt) {
+            cardClass = 'border-emerald-500 bg-emerald-50/80 text-emerald-950 font-semibold';
+            badgeClass = 'bg-emerald-600 text-white border-emerald-600';
+            statusIcon = '<span class="ml-auto text-xs font-extrabold text-emerald-700">✓ Correct</span>';
+          } else if (isSelected && !isCorrectOpt) {
+            cardClass = 'border-rose-500 bg-rose-50/80 text-rose-950';
+            badgeClass = 'bg-rose-600 text-white border-rose-600';
+            statusIcon = '<span class="ml-auto text-xs font-extrabold text-rose-700">✕ Your Answer</span>';
+          } else {
+            cardClass = 'border-slate-200 bg-slate-50/50 text-slate-500';
+          }
+        } else if (isSelected) {
+          cardClass = 'border-brand-600 bg-brand-50 text-brand-950 font-semibold ring-1 ring-brand-600';
+          badgeClass = 'bg-brand-900 text-white border-brand-900';
+        }
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `w-full text-left p-3.5 sm:p-4 rounded-xl border-2 transition flex items-start gap-3 ${cardClass}`;
+        btn.innerHTML = `
+          <span class="w-7 h-7 rounded-lg border flex-shrink-0 flex items-center justify-center text-xs font-extrabold ${badgeClass}">
+            ${letters[optIdx]}
+          </span>
+          <span class="text-sm sm:text-[15px] leading-snug pt-0.5">${escapeHtml(optText)}</span>
+          ${statusIcon}
+        `;
+
+        btn.addEventListener('click', () => {
+          // In exam mode after submission, lock answers
+          if (state.mode === 'exam' && state.examSubmitted) return;
+          state.answers[q.id] = optIdx;
+          saveState();
+          updateStats();
+          renderQuestion();
+          renderNavigatorGrid();
+        });
+
+        elOptionsContainer.appendChild(btn);
+      });
+
+      // Rationale Display
+      if (showFeedback) {
+        const gotItRight = userAns === q.ans;
+        elRationaleBox.classList.remove('hidden');
+        if (userAns === undefined) {
+          elRationaleBox.className = 'rounded-2xl p-4 border border-amber-200 bg-amber-50 text-sm leading-relaxed space-y-1.5';
+          elRationaleHeader.innerHTML = `<span class="text-amber-800">Unanswered · Correct Answer: ${letters[q.ans]}</span>`;
+        } else if (gotItRight) {
+          elRationaleBox.className = 'rounded-2xl p-4 border border-emerald-200 bg-emerald-50 text-sm leading-relaxed space-y-1.5';
+          elRationaleHeader.innerHTML = `<span class="text-emerald-800">✓ Correct! (${letters[q.ans]})</span>`;
+        } else {
+          elRationaleBox.className = 'rounded-2xl p-4 border border-rose-200 bg-rose-50 text-sm leading-relaxed space-y-1.5';
+          elRationaleHeader.innerHTML = `<span class="text-rose-800">✕ Incorrect · Correct Answer is ${letters[q.ans]}</span>`;
+        }
+        elRationaleText.textContent = q.rat;
+      } else {
+        elRationaleBox.classList.add('hidden');
+      }
+
+      // Prev / Next buttons
+      elBtnPrev.disabled = state.currentIndex === 0;
+      elBtnNext.textContent = state.currentIndex === list.length - 1 ? 'Finish →' : 'Next →';
+    }
+
+    function showResultsSummary() {
+      let totalCorrect = 0;
+      const modStats = {};
+      for (let m = 1; m <= 9; m++) {
+        modStats[m] = { total: 0, correct: 0, answered: 0 };
+      }
+
+      QUESTIONS.forEach(q => {
+        modStats[q.mod].total++;
+        const ans = state.answers[q.id];
+        if (ans !== undefined) {
+          modStats[q.mod].answered++;
+          if (ans === q.ans) {
+            totalCorrect++;
+            modStats[q.mod].correct++;
+          }
+        }
+      });
+
+      const pct = Math.round((totalCorrect / QUESTIONS.length) * 100);
+      elResScoreFraction.textContent = `${totalCorrect} / ${QUESTIONS.length}`;
+      elResPercentage.textContent = `${pct}%`;
+
+      if (pct >= 75) {
+        elResPercentage.className = 'text-2xl font-extrabold text-emerald-600';
+        elResRatingBadge.textContent = 'PASSED (≥75% PRC Standard)';
+        elResRatingBadge.className = 'text-[11px] font-bold uppercase text-emerald-700';
+      } else {
+        elResPercentage.className = 'text-2xl font-extrabold text-amber-600';
+        elResRatingBadge.textContent = 'KEEP REVIEWING (<75%)';
+        elResRatingBadge.className = 'text-[11px] font-bold uppercase text-amber-700';
+      }
+
+      elModuleBreakdownList.innerHTML = '';
+      for (let m = 1; m <= 9; m++) {
+        const s = modStats[m];
+        const mPct = Math.round((s.correct / s.total) * 100);
+        const barColor = mPct >= 75 ? 'bg-emerald-500' : mPct >= 50 ? 'bg-amber-500' : 'bg-rose-500';
+
+        const card = document.createElement('div');
+        card.className = 'p-3.5 rounded-xl border border-slate-200 bg-slate-50 space-y-2';
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2 text-xs font-bold">
+            <span class="text-slate-800 truncate">${MODULES[m]}</span>
+            <span class="text-slate-900 flex-shrink-0">${s.correct}/${s.total} (${mPct}%)</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-slate-200 overflow-hidden">
+            <div class="h-full ${barColor} rounded-full" style="width: ${mPct}%"></div>
+          </div>
+        `;
+        elModuleBreakdownList.appendChild(card);
+      }
+
+      elQuestionCard.classList.add('hidden');
+      elResultsSection.classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // CUSTOM CONFIRMATION MODAL (NO WINDOW.CONFIRM / ALERT)
+    // =========================================================================
+    let pendingConfirmAction = null;
+    const elConfirmBanner = document.getElementById('confirmBanner');
+    const elConfirmTitle = document.getElementById('confirmTitle');
+    const elConfirmMessage = document.getElementById('confirmMessage');
+
+    function openConfirm(title, message, onConfirm) {
+      elConfirmTitle.textContent = title;
+      elConfirmMessage.textContent = message;
+      pendingConfirmAction = onConfirm;
+      elConfirmBanner.classList.remove('hidden');
+    }
+
+    document.getElementById('confirmCancel').addEventListener('click', () => {
+      elConfirmBanner.classList.add('hidden');
+      pendingConfirmAction = null;
+    });
+
+    document.getElementById('confirmProceed').addEventListener('click', () => {
+      elConfirmBanner.classList.add('hidden');
+      if (typeof pendingConfirmAction === 'function') pendingConfirmAction();
+      pendingConfirmAction = null;
+    });
+
+    // =========================================================================
+    // EVENT LISTENERS
+    // =========================================================================
+    elModuleFilter.addEventListener('change', (e) => {
+      state.moduleFilter = e.target.value;
+      state.currentIndex = 0;
+      saveState();
+      elResultsSection.classList.add('hidden');
+      elQuestionCard.classList.remove('hidden');
+      renderQuestion();
+      renderNavigatorGrid();
+    });
+
+    elModeStudy.addEventListener('click', () => {
+      state.mode = 'study';
+      saveState();
+      updateModeUI();
+      updateStats();
+      renderQuestion();
+      renderNavigatorGrid();
+    });
+
+    elModeExam.addEventListener('click', () => {
+      state.mode = 'exam';
+      if (!state.examStartTime) state.examStartTime = Date.now();
+      saveState();
+      updateModeUI();
+      updateStats();
+      renderQuestion();
+      renderNavigatorGrid();
+    });
+
+    elBtnToggleNav.addEventListener('click', () => {
+      elNavigatorPanel.classList.toggle('hidden');
+      renderNavigatorGrid();
+    });
+
+    elBtnFlagQuestion.addEventListener('click', () => {
+      const list = getFilteredQuestions();
+      if (!list.length) return;
+      const q = list[state.currentIndex];
+      if (state.flagged[q.id]) {
+        delete state.flagged[q.id];
+      } else {
+        state.flagged[q.id] = true;
+      }
+      saveState();
+      updateStats();
+      renderQuestion();
+      renderNavigatorGrid();
+    });
+
+    elBtnPrev.addEventListener('click', () => {
+      if (state.currentIndex > 0) {
+        state.currentIndex--;
+        saveState();
+        renderQuestion();
+        renderNavigatorGrid();
+      }
+    });
+
+    elBtnNext.addEventListener('click', () => {
+      const list = getFilteredQuestions();
+      if (state.currentIndex < list.length - 1) {
+        state.currentIndex++;
+        saveState();
+        renderQuestion();
+        renderNavigatorGrid();
+      } else {
+        if (state.mode === 'exam' && !state.examSubmitted) {
+          state.examSubmitted = true;
+          saveState();
+          updateModeUI();
+          updateStats();
+        }
+        showResultsSummary();
+      }
+    });
+
+    elBtnSubmitExam.addEventListener('click', () => {
+      if (state.mode === 'exam' && !state.examSubmitted) {
+        const answeredCount = Object.keys(state.answers).length;
+        openConfirm(
+          'Submit Mock Board Exam?',
+          `You have answered ${answeredCount} out of 100 items. Submitting will grade all items and unlock rationales.`,
+          () => {
+            state.examSubmitted = true;
+            saveState();
+            updateModeUI();
+            updateStats();
+            showResultsSummary();
+          }
+        );
+      } else {
+        showResultsSummary();
+      }
+    });
+
+    document.getElementById('btnBackToQuestions').addEventListener('click', () => {
+      elResultsSection.classList.add('hidden');
+      elQuestionCard.classList.remove('hidden');
+      renderQuestion();
+      renderNavigatorGrid();
+    });
+
+    document.getElementById('btnFilterMissed').addEventListener('click', () => {
+      state.moduleFilter = 'MISSED';
+      state.currentIndex = 0;
+      saveState();
+      elResultsSection.classList.add('hidden');
+      elQuestionCard.classList.remove('hidden');
+      renderQuestion();
+      renderNavigatorGrid();
+    });
+
+    function resetAllProgress() {
+      state = {
+        mode: state.mode,
+        moduleFilter: 'ALL',
+        currentIndex: 0,
+        answers: {},
+        flagged: {},
+        examSubmitted: false,
+        examStartTime: Date.now()
+      };
+      saveState();
+      elResultsSection.classList.add('hidden');
+      elQuestionCard.classList.remove('hidden');
+      updateModeUI();
+      updateStats();
+      renderQuestion();
+      renderNavigatorGrid();
+    }
+
+    document.getElementById('btnReset').addEventListener('click', () => {
+      openConfirm(
+        'Reset All Progress?',
+        'This will clear all your selected answers, flags, and scores across all 100 items.',
+        resetAllProgress
+      );
+    });
+
+    document.getElementById('btnResetFromResults').addEventListener('click', () => {
+      openConfirm(
+        'Retake Full 100-Item Exam?',
+        'This will clear all your current answers so you can start fresh.',
+        resetAllProgress
+      );
+    });
+
+    // Save Standalone Offline HTML File
+    document.getElementById('btnDownloadOffline').addEventListener('click', () => {
+      const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'MLSPrac01_100_Item_Interactive_Reviewer.html';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    });
+
+    // Keyboard Navigation
+    document.addEventListener('keydown', (e) => {
+      if (!elConfirmBanner.classList.contains('hidden')) return;
+      if (e.key === 'ArrowRight') elBtnNext.click();
+      if (e.key === 'ArrowLeft') elBtnPrev.click();
+    });
+
+    // Touch Swipe Support for Mobile
+    let touchStartX = 0;
+    elQuestionCard.addEventListener('touchstart', (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+    }, { passive: true });
+
+    elQuestionCard.addEventListener('touchend', (e) => {
+      const diff = e.changedTouches[0].screenX - touchStartX;
+      if (Math.abs(diff) > 65) {
+        if (diff < 0) elBtnNext.click();
+        else elBtnPrev.click();
+      }
+    }, { passive: true });
+
+    // Mock Exam Elapsed Timer
+    setInterval(() => {
+      if (state.mode === 'exam' && !state.examSubmitted) {
+        const elapsedSec = Math.floor((Date.now() - state.examStartTime) / 1000);
+        const mins = String(Math.floor(elapsedSec / 60)).padStart(2, '0');
+        const secs = String(elapsedSec % 60).padStart(2, '0');
+        elExamTimerDisplay.textContent = `${mins}:${secs}`;
+      }
+    }, 1000);
+
+    // =========================================================================
+    // INITIALIZE APP
+    // =========================================================================
+    loadState();
+    updateModeUI();
+    updateStats();
+    renderQuestion();
+    renderNavigatorGrid();
+  </script>
+</body>
+</html>
